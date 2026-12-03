@@ -11,5 +11,6 @@ if not defined NODE_EXEC (
 )
 echo Iniciando SIMP Testador. Mantenha esta janela aberta.
 "%NODE_EXEC%" server.js
+if not errorlevel 1 exit /b 0
 echo O testador foi encerrado. Se houve erro, consulte a mensagem acima.
 pause

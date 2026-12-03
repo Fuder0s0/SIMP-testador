@@ -59,6 +59,7 @@ async function handler(req, res) {
     const host = (req.headers.host || '').split(':')[0]; if (!['127.0.0.1','localhost'].includes(host)) return reply(403, {error:'Acesso local apenas'});
     const u = new URL(req.url, 'http://localhost');
     if (req.method === 'GET' && u.pathname === '/') return reply(200, fs.readFileSync(path.join(ROOT,'public','index.html')), 'text/html; charset=utf-8');
+    if (req.method === 'GET' && u.pathname === '/api/health') return reply(200, { application: 'simp-testador' });
     if (req.method === 'GET' && u.pathname === '/api/sessions') return reply(200, list());
     if (req.method === 'GET' && u.pathname === '/api/current') return reply(200, state.session);
     if (req.method === 'GET' && u.pathname === '/api/prompt') { const s = JSON.parse(fs.readFileSync(file(u.searchParams.get('id')), 'utf8')); return reply(200, prompt(s), 'text/plain; charset=utf-8'); }
@@ -69,5 +70,19 @@ async function handler(req, res) {
     return reply(404,{error:'Não encontrado'});
   } catch (e) { return reply(400,{error:safe(e.message)}); }
 }
-if (require.main === module) { const port = Number(process.env.PORT || 4317); http.createServer(handler).listen(port, '127.0.0.1', () => { const address = `http://127.0.0.1:${port}`; console.log('SIMP Testador:',address); if (process.platform === 'win32') execFile('rundll32.exe',['url.dll,FileProtocolHandler',address]); }); }
+if (require.main === module) {
+  const port = Number(process.env.PORT || 4317), address = `http://127.0.0.1:${port}`;
+  const openPanel = () => { if (process.platform === 'win32') execFile('rundll32.exe',['url.dll,FileProtocolHandler',address]); };
+  const server = http.createServer(handler);
+  server.on('error', err => {
+    if (err.code !== 'EADDRINUSE') { console.error('Não foi possível iniciar o painel:', err.message); process.exitCode = 1; return; }
+    const req = http.get(address + '/api/health', { timeout: 2000 }, res => {
+      let data = ''; res.on('data', chunk => { data += chunk; if (data.length > 4096) req.destroy(); });
+      res.on('end', () => { try { if (res.statusCode !== 200 || JSON.parse(data).application !== 'simp-testador') throw Error(); console.log('O SIMP Testador já está aberto.'); openPanel(); } catch { console.error('A porta está ocupada por outro programa. Feche-o ou configure outra porta.'); process.exitCode = 1; } });
+    });
+    req.on('timeout', () => req.destroy());
+    req.on('error', () => { console.error('A porta está ocupada. Não foi possível identificar o programa.'); process.exitCode = 1; });
+  });
+  server.listen(port, '127.0.0.1', () => { console.log('SIMP Testador:',address); openPanel(); });
+}
 module.exports = { handler, cleanUrl, prompt, URLS };
