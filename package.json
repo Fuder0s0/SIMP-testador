@@ -1,0 +1,1 @@
+{"name":"simp-testador","version":"0.1.0","private":true,"description":"Testador local para ambientes de treinamento e homologação do SIMP","scripts":{"start":"node server.js","test":"node --test"},"dependencies":{"playwright":"^1.57.0"},"engines":{"node":">=20"}}
