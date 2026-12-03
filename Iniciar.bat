@@ -1,9 +1,14 @@
 @echo off
 cd /d "%~dp0"
-if not exist node_modules (
-  echo Dependencias ainda nao instaladas. Consulte o README.md.
+set "NODE_EXEC="
+where node >nul 2>nul && set "NODE_EXEC=node"
+if not defined NODE_EXEC for /d %%D in ("%ProgramFiles%\WindowsApps\OpenAI.CodexPrimaryRuntime*") do if exist "%%~D\dependencies\node\bin\node.exe" set "NODE_EXEC=%%~D\dependencies\node\bin\node.exe"
+if not defined NODE_EXEC (
+  echo Node.js nao encontrado. Instale o Node.js conforme o README.md.
   pause
   exit /b 1
 )
-npm start
+echo Iniciando SIMP Testador. Mantenha esta janela aberta.
+"%NODE_EXEC%" server.js
+echo O testador foi encerrado. Se houve erro, consulte a mensagem acima.
 pause

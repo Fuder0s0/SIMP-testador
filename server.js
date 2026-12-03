@@ -23,9 +23,15 @@ async function stop() { if (state.context) await state.context.close().catch(() 
 async function start(env, title) {
   if (!URLS[env]) throw Error('Ambiente inválido');
   await stop();
-  let chromium; try { ({ chromium } = require('playwright')); } catch { throw Error('Instale as dependências com npm install e npx playwright install chromium.'); }
+  let chromium; try { ({ chromium } = require('playwright')); } catch { chromium = null; }
   state.session = { id: crypto.randomUUID(), environment: env, title: safe(title) || 'Sessão de testes', started: new Date().toISOString(), events: [], notes: [], screenshots: [] };
   save();
+  if (!chromium) {
+    if (process.platform !== 'win32') { event('Abertura', 'Playwright não instalado.'); throw Error('Instale o Playwright conforme o README.'); }
+    await new Promise((resolve, reject) => execFile('rundll32.exe', ['url.dll,FileProtocolHandler', URLS[env]], err => err ? reject(err) : resolve()));
+    event('Modo manual', 'Aberto no navegador padrão. Sem captura automática de erros ou tela. Instale o Playwright para habilitar o monitoramento.');
+    return state.session;
+  }
   try {
     state.browser = await chromium.launch({ headless: false });
     state.context = await state.browser.newContext({ acceptDownloads: false });

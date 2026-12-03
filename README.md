@@ -4,7 +4,9 @@ Aplicação local inicial para apoiar testes manuais do SIMP. Abre o ambiente de
 
 ## Requisitos e início no Windows
 
-Instale Node.js 20 ou superior. Abra o PowerShell nesta pasta e execute:
+No Windows, execute `Iniciar.bat` para abrir o painel. O Node.js 20 ou superior é necessário. Se estiver disponível o Node.js incluído com o ChatGPT, o iniciador também poderá utilizá-lo. Sem Playwright instalado, o SIMP abre no navegador padrão em **modo manual**: anotações funcionam, mas os erros automáticos e capturas de tela não são coletados.
+
+Para ativar o monitoramento com Playwright, instale Node.js 20 ou superior com npm e execute nesta pasta:
 
 ```powershell
 npm install
